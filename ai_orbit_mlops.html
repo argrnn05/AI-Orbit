@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Orbit MLOps — Qisens</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#020810;--bg1:#080f1e;--bg2:#0d1526;--bg3:#111d30;
+  --border:#1a2a4a;--border2:#1e3255;
+  --blue:#3B82F6;--cyan:#06B6D4;--green:#10B981;--red:#EF4444;--amber:#F59E0B;--purple:#8B5CF6;
+  --blue-dim:rgba(59,130,246,.12);--cyan-dim:rgba(6,182,212,.12);--green-dim:rgba(16,185,129,.12);--purple-dim:rgba(139,92,246,.12);
+  --text:#F0F6FF;--text2:#CBD5E1;--text3:#94A3B8;--text4:#64748B;--text5:#475569;
+  --sidebar:240px;
+  --radius:10px;
+}
+html,body{background:var(--bg0);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh}
+body{overflow:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:#2d4270}
+
+/* ANIMATIONS */
+@keyframes orb1{from{transform:translate(-50%,-50%) rotateX(65deg) rotateZ(0deg)}to{transform:translate(-50%,-50%) rotateX(65deg) rotateZ(360deg)}}
+@keyframes orb2{from{transform:translate(-50%,-50%) rotateX(70deg) rotateY(50deg) rotateZ(0deg)}to{transform:translate(-50%,-50%) rotateX(70deg) rotateY(50deg) rotateZ(-360deg)}}
+@keyframes orb3{from{transform:translate(-50%,-50%) rotateX(50deg) rotateY(-30deg) rotateZ(0deg)}to{transform:translate(-50%,-50%) rotateX(50deg) rotateY(-30deg) rotateZ(360deg)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spinR{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.7)}50%{box-shadow:0 0 0 5px rgba(16,185,129,0)}}
+@keyframes bluePulse{0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,.7)}50%{box-shadow:0 0 0 5px rgba(59,130,246,0)}}
+@keyframes scan{0%{top:0%;opacity:0}5%{opacity:1}90%{opacity:.5}100%{top:100%;opacity:0}}
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(59,130,246,.25)}50%{box-shadow:0 0 40px rgba(59,130,246,.6)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes typing{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideInLeft{from{transform:translateX(-100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes toastIn{from{transform:translateX(120%)}to{transform:translateX(0)}}
+@keyframes toastOut{from{transform:translateX(0)}to{transform:translateX(120%)}}
+@keyframes countUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes dash{to{stroke-dashoffset:0}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* LAYOUT */
+#app{display:flex;height:100vh;position:relative;overflow:hidden}
+#starfield{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(26,42,74,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(26,42,74,.08) 1px,transparent 1px);background-size:40px 40px}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:rgba(8,15,30,.97);border-right:1px solid rgba(26,42,74,.7);display:flex;flex-direction:column;z-index:10;position:relative;flex-shrink:0;backdrop-filter:blur(20px);transition:width .3s ease}
+.sidebar.collapsed{width:64px}
+.logo-area{padding:20px 16px 16px;border-bottom:1px solid rgba(26,42,74,.5);display:flex;align-items:center;justify-content:space-between}
+.logo-wrap{display:flex;align-items:center;gap:11px;overflow:hidden}
+.logo-icon{position:relative;width:42px;height:42px;flex-shrink:0}
+.ring{position:absolute;left:50%;top:50%;border-radius:50%}
+.ring1{width:36px;height:13px;border:1.5px solid rgba(59,130,246,.85);animation:orb1 3s linear infinite;box-shadow:0 0 8px rgba(59,130,246,.3)}
+.ring2{width:42px;height:15px;border:1.5px solid rgba(6,182,212,.7);animation:orb2 4s linear infinite;box-shadow:0 0 6px rgba(6,182,212,.25)}
+.ring3{width:30px;height:11px;border:1px solid rgba(139,92,246,.6);animation:orb3 5s linear infinite}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:#06B6D4;box-shadow:0 0 10px #06B6D4,0 0 20px rgba(6,182,212,.5)}
+.logo-text{overflow:hidden;white-space:nowrap}
+.logo-name{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--text);letter-spacing:2px;line-height:1.2}
+.logo-sub{font-size:10px;color:var(--text4);letter-spacing:3px;margin-top:1px}
+.toggle-btn{background:none;border:1px solid rgba(26,42,74,.6);border-radius:6px;color:var(--text4);cursor:pointer;padding:4px 6px;transition:all .2s;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.toggle-btn:hover{background:var(--blue-dim);color:var(--blue);border-color:rgba(59,130,246,.3)}
+.nav-area{flex:1;padding:12px 8px;overflow-y:auto;overflow-x:hidden}
+.nav-group-label{font-size:9px;color:var(--text5);letter-spacing:2px;text-transform:uppercase;padding:8px 8px 4px;white-space:nowrap;overflow:hidden;opacity:1;transition:opacity .2s}
+.sidebar.collapsed .nav-group-label{opacity:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--text4);font-size:13px;font-weight:500;margin-bottom:2px;transition:all .22s;position:relative;border:none;background:none;width:100%;text-align:left;white-space:nowrap;overflow:hidden}
+.nav-item svg{flex-shrink:0;opacity:.7;transition:opacity .2s}
+.nav-item:hover{background:var(--blue-dim);color:var(--text2)}
+.nav-item:hover svg{opacity:1}
+.nav-item.active{background:var(--blue-dim);color:var(--blue)}
+.nav-item.active svg{opacity:1}
+.nav-item.active::before{content:'';position:absolute;left:0;top:18%;height:64%;width:2.5px;background:var(--blue);border-radius:0 3px 3px 0;box-shadow:0 0 10px rgba(59,130,246,.7)}
+.nav-label{overflow:hidden;transition:all .3s}
+.sidebar.collapsed .nav-label{width:0;opacity:0}
+.nav-badge{background:rgba(59,130,246,.2);color:var(--blue);border-radius:10px;font-size:9px;padding:1px 6px;margin-left:auto;font-weight:600;flex-shrink:0;transition:opacity .2s}
+.sidebar.collapsed .nav-badge{opacity:0}
+.sidebar-footer{padding:12px 8px;border-top:1px solid rgba(26,42,74,.5)}
+.sidebar-footer-inner{overflow:hidden;transition:all .3s}
+.sidebar-footer-text{font-size:10px;color:var(--text5);text-align:center;white-space:nowrap}
+.sidebar-badge{margin-top:5px;display:flex;align-items:center;gap:5px;background:var(--blue-dim);border:1px solid rgba(59,130,246,.18);border-radius:20px;padding:4px 10px;font-size:9px;color:var(--blue);justify-content:center;white-space:nowrap}
+.sidebar.collapsed .sidebar-footer-inner{opacity:0}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;z-index:5;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid rgba(26,42,74,.4);background:rgba(2,8,22,.7);backdrop-filter:blur(16px);flex-shrink:0}
+.page-title{font-family:'Orbitron',monospace;font-size:16px;font-weight:700;color:var(--text);letter-spacing:.5px}
+.breadcrumb{font-size:11px;color:var(--text5);margin-top:2px}
+.breadcrumb span{color:var(--blue)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.gpu-badge{display:flex;align-items:center;gap:7px;background:var(--green-dim);border:1px solid rgba(16,185,129,.2);border-radius:20px;padding:5px 13px;font-size:11px;color:var(--green);font-weight:500}
+.gpu-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulseDot 1.5s ease-in-out infinite;flex-shrink:0}
+.btn-new{background:linear-gradient(135deg,#3B82F6,#1d4ed8);border:none;border-radius:8px;color:#fff;cursor:pointer;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;padding:8px 16px;transition:all .3s;display:flex;align-items:center;gap:6px}
+.btn-new:hover{box-shadow:0 0 20px rgba(59,130,246,.5);transform:translateY(-1px)}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+
+/* CARDS */
+.card{background:rgba(8,15,30,.85);backdrop-filter:blur(12px);border:1px solid rgba(26,42,74,.65);border-radius:var(--radius);transition:border-color .25s,box-shadow .25s;position:relative;overflow:hidden}
+.card:hover{border-color:rgba(59,130,246,.2);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.card-header{padding:16px 18px 0;display:flex;align-items:center;justify-content:space-between}
+.section-title{font-family:'Orbitron',monospace;font-size:10px;font-weight:600;letter-spacing:2.5px;color:var(--text4);text-transform:uppercase}
+
+/* METRICS */
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.metric-card{padding:18px;position:relative;overflow:hidden;cursor:default}
+.metric-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.013));pointer-events:none}
+.metric-label{font-size:10px;color:var(--text4);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.metric-val{font-family:'Orbitron',monospace;font-size:28px;font-weight:700;margin-bottom:3px;line-height:1}
+.metric-sub{font-size:11px;color:var(--text5);margin-top:4px}
+.metric-spark{margin-top:10px}
+.scan-line{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.4),transparent);animation:scan 3.5s ease-in-out infinite;pointer-events:none}
+
+/* TABLES */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{color:var(--text5);font-weight:500;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid rgba(26,42,74,.5)}
+td{padding:10px 14px;border-bottom:1px solid rgba(26,42,74,.2);color:var(--text2)}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr:hover td{background:rgba(59,130,246,.04)}
+tbody tr.clickable{cursor:pointer}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:20px;font-size:10px;font-weight:600;padding:3px 9px;white-space:nowrap}
+.badge-run{background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.25)}
+.badge-ok{background:rgba(16,185,129,.1);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+.badge-fail{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.badge-warn{background:rgba(245,158,11,.1);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.pd{width:5px;height:5px;border-radius:50%;display:inline-block;flex-shrink:0}
+.pd-blue{background:var(--blue);animation:bluePulse 1.5s infinite}
+.pd-green{background:var(--green);animation:pulseDot 1.5s infinite}
+.pd-red{background:var(--red)}
+.pd-amber{background:var(--amber)}
+
+/* BUTTONS */
+.btn-ghost{background:var(--blue-dim);border:1px solid rgba(59,130,246,.2);border-radius:6px;color:var(--blue);cursor:pointer;font-family:'Inter',sans-serif;font-size:11px;font-weight:500;padding:5px 11px;transition:all .2s}
+.btn-ghost:hover{background:rgba(59,130,246,.2);box-shadow:0 0 10px rgba(59,130,246,.15)}
+.btn-ghost.green{background:var(--green-dim);border-color:rgba(16,185,129,.2);color:var(--green)}
+.btn-ghost.green:hover{background:rgba(16,185,129,.2)}
+.btn-ghost.red{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.2);color:var(--red)}
+.btn-ghost.red:hover{background:rgba(239,68,68,.18)}
+.btn-ghost.purple{background:var(--purple-dim);border-color:rgba(139,92,246,.2);color:var(--purple)}
+.btn-ghost.purple:hover{background:rgba(139,92,246,.2)}
+.icon-btn{background:none;border:1px solid rgba(26,42,74,.6);border-radius:6px;color:var(--text4);cursor:pointer;padding:5px 7px;transition:all .2s;display:flex;align-items:center}
+.icon-btn:hover{background:var(--blue-dim);color:var(--blue);border-color:rgba(59,130,246,.3)}
+
+/* QUICK ACTIONS */
+.quick-btn{display:flex;align-items:center;gap:12px;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);border-radius:var(--radius);padding:12px 14px;cursor:pointer;transition:all .25s;color:var(--text);font-size:13px;font-weight:500;margin-bottom:8px;width:100%;text-align:left}
+.quick-btn:hover{background:var(--blue-dim);border-color:rgba(59,130,246,.4);transform:translateX(2px)}
+.qi{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+
+/* FORMS */
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;color:var(--text4);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;font-weight:500;letter-spacing:.3px}
+.form-input{background:rgba(8,15,30,.9);border:1px solid rgba(26,42,74,.8);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;padding:9px 12px;width:100%;transition:all .25s}
+.form-input:focus{border-color:rgba(59,130,246,.5);box-shadow:0 0 0 3px rgba(59,130,246,.08)}
+.form-select{background:rgba(8,15,30,.9);border:1px solid rgba(26,42,74,.8);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;padding:9px 12px;width:100%;cursor:pointer;transition:border-color .25s}
+.form-select:focus{border-color:rgba(59,130,246,.5)}
+.form-section-title{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2.5px;color:var(--blue);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid rgba(59,130,246,.12);display:flex;align-items:center;gap:6px}
+
+/* PILLS & MODEL CARDS */
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{background:rgba(8,15,30,.9);border:1px solid rgba(26,42,74,.7);border-radius:6px;color:var(--text4);cursor:pointer;font-size:12px;padding:5px 12px;transition:all .2s;font-family:'Inter',sans-serif}
+.pill.sel{background:var(--blue-dim);border-color:rgba(59,130,246,.4);color:var(--blue)}
+.pill:hover:not(.sel){border-color:rgba(59,130,246,.25);color:var(--text3)}
+.model-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.model-card{background:rgba(8,15,30,.9);border:1px solid rgba(26,42,74,.6);border-radius:8px;padding:10px 7px;cursor:pointer;text-align:center;transition:all .25s}
+.model-card.sel{border-color:var(--blue);background:var(--blue-dim);box-shadow:0 0 14px rgba(59,130,246,.15)}
+.model-card:hover:not(.sel){border-color:rgba(59,130,246,.25);background:rgba(59,130,246,.04)}
+.model-name{font-family:'Orbitron',monospace;font-size:9px;color:var(--text);margin-bottom:2px;letter-spacing:1px}
+.model-size{font-size:9px;color:var(--text4)}
+.speed-bar{height:2.5px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--cyan));margin-top:5px}
+
+/* TRAINING */
+.train-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.launch-btn{animation:glow 2.5s ease-in-out infinite;background:linear-gradient(135deg,#3B82F6,#1d4ed8 50%,#7C3AED);border:none;border-radius:10px;color:#fff;cursor:pointer;font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:2px;padding:16px;transition:all .3s;width:100%;margin-top:18px}
+.launch-btn:hover{box-shadow:0 0 50px rgba(59,130,246,.6);transform:translateY(-2px)}
+.launch-btn:disabled{animation:none;cursor:default;opacity:.5;transform:none}
+.progress-bar-wrap{background:rgba(26,42,74,.4);border-radius:20px;height:5px;margin-bottom:14px;overflow:hidden}
+.progress-bar{background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:20px;height:100%;transition:width .4s ease;box-shadow:0 0 8px rgba(59,130,246,.4)}
+.live-metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.live-m{background:rgba(8,15,30,.6);border:1px solid rgba(26,42,74,.5);border-radius:8px;padding:10px 12px}
+.live-m-label{font-size:9px;color:var(--text5);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+.live-m-val{font-family:'Orbitron',monospace;font-size:17px;font-weight:700}
+.log-console{background:rgba(2,6,18,.95);border:1px solid rgba(26,42,74,.5);border-radius:8px;padding:10px 12px;height:150px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--green);line-height:1.75}
+.log-line{display:block;animation:fadeUp .2s ease}
+.idle-monitor{display:flex;flex-direction:column;align-items:center;justify-content:center;height:380px;color:var(--text5);text-align:center;gap:10px}
+.idle-icon{font-size:52px;opacity:.25;margin-bottom:4px}
+.idle-label{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;color:#1e293b}
+
+/* RUNS */
+.runs-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.run-stat{background:rgba(8,15,30,.8);border:1px solid rgba(26,42,74,.6);border-radius:var(--radius);padding:14px 16px;text-align:center}
+.run-stat-val{font-family:'Orbitron',monospace;font-size:22px;font-weight:700;margin-bottom:2px}
+.run-stat-label{font-size:9px;color:var(--text5);letter-spacing:1.5px;text-transform:uppercase}
+
+/* DRAWER */
+.drawer{position:fixed;right:0;top:0;bottom:0;width:400px;background:rgba(8,15,30,.99);border-left:1px solid rgba(26,42,74,.7);z-index:200;padding:22px;overflow-y:auto;animation:slideIn .3s cubic-bezier(.25,.46,.45,.94);backdrop-filter:blur(20px)}
+.drawer-close{position:absolute;top:14px;right:14px;background:rgba(26,42,74,.4);border:none;border-radius:6px;color:var(--text4);cursor:pointer;font-size:16px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.drawer-close:hover{background:rgba(239,68,68,.15);color:var(--red)}
+
+/* TABS */
+.tab-bar{display:flex;gap:3px;background:rgba(8,15,30,.9);border:1px solid rgba(26,42,74,.6);border-radius:8px;padding:3px;margin-bottom:14px}
+.tab-btn{border:none;border-radius:6px;color:var(--text4);cursor:pointer;font-family:'Inter',sans-serif;font-size:10px;font-weight:500;flex:1;padding:6px 4px;transition:all .2s;background:transparent}
+.tab-btn.active{background:var(--blue-dim);color:var(--blue)}
+
+/* INFERENCE */
+.inf-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.img-drop{border:2px dashed rgba(59,130,246,.25);border-radius:10px;padding:28px;text-align:center;cursor:pointer;transition:all .3s;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.img-drop:hover{border-color:rgba(59,130,246,.6);background:rgba(59,130,246,.04)}
+.run-inf-btn{background:linear-gradient(135deg,#06B6D4,#0284c7);border:none;border-radius:10px;color:#fff;cursor:pointer;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;padding:13px;width:100%;margin-top:12px;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:8px}
+.run-inf-btn:hover{box-shadow:0 0 24px rgba(6,182,212,.4);transform:translateY(-1px)}
+.run-inf-btn:disabled{opacity:.5;cursor:default;transform:none}
+.det-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(26,42,74,.3);font-size:11.5px}
+.det-row:last-child{border-bottom:none}
+.conf-bar{height:3px;border-radius:2px;margin-top:2px}
+
+/* DATASETS */
+.upload-zone{border:2px dashed rgba(59,130,246,.25);border-radius:12px;padding:40px;text-align:center;cursor:pointer;transition:all .3s;margin-bottom:18px;background:rgba(59,130,246,.02)}
+.upload-zone:hover{border-color:rgba(59,130,246,.6);background:rgba(59,130,246,.05)}
+.ds-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ds-card{padding:15px;cursor:pointer;transition:transform .2s}
+.ds-card:hover{transform:translateY(-2px)}
+.ds-thumb{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:11px;border-radius:8px;overflow:hidden;height:76px}
+.ds-name{font-family:'Orbitron',monospace;font-size:11px;font-weight:600;color:var(--text);margin-bottom:5px;letter-spacing:.5px}
+.ds-stats{display:flex;gap:10px;font-size:11px;color:var(--text4);margin-bottom:9px}
+.ds-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 126px)}
+.chat-topbar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(8,15,30,.8);border:1px solid rgba(26,42,74,.7);border-bottom:none;border-radius:10px 10px 0 0;flex-shrink:0}
+.ai-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#8B5CF6);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;box-shadow:0 0 14px rgba(139,92,246,.3)}
+.online-badge{background:var(--green-dim);border:1px solid rgba(16,185,129,.25);border-radius:20px;color:var(--green);font-size:9px;font-weight:600;padding:3px 9px;margin-left:auto;letter-spacing:.5px}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.msg-user{align-self:flex-end;max-width:75%}
+.msg-ai{align-self:flex-start;max-width:82%}
+.bubble-user{background:linear-gradient(135deg,#1d4ed8,#3B82F6);border-radius:12px 12px 3px 12px;padding:10px 14px;font-size:13px;line-height:1.6;word-break:break-word}
+.bubble-ai{background:rgba(8,15,30,.95);border:1px solid rgba(26,42,74,.7);border-left:3px solid var(--purple);border-radius:3px 12px 12px 12px;padding:10px 14px;font-size:13px;line-height:1.65;color:var(--text2);word-break:break-word}
+.msg-time{font-size:9px;color:var(--text5);margin-top:4px}
+.typing-bubble{background:rgba(8,15,30,.95);border:1px solid rgba(26,42,74,.7);border-left:3px solid var(--purple);border-radius:3px 12px 12px 12px;padding:12px 16px;display:inline-flex;gap:5px;align-items:center}
+.td{width:5px;height:5px;border-radius:50%;background:var(--purple);animation:typing 1.4s ease-in-out infinite;display:inline-block}
+.td:nth-child(2){animation-delay:.18s}
+.td:nth-child(3){animation-delay:.36s}
+.suggestions{display:flex;flex-wrap:wrap;gap:7px;padding:6px 14px 10px}
+.sugg{background:rgba(139,92,246,.07);border:1px solid rgba(139,92,246,.2);border-radius:20px;color:#A78BFA;cursor:pointer;font-size:11.5px;padding:5px 13px;transition:all .2s}
+.sugg:hover{background:rgba(139,92,246,.15);border-color:rgba(139,92,246,.45)}
+.chat-input-bar{display:flex;gap:8px;padding:10px 14px;border-top:1px solid rgba(26,42,74,.5);background:rgba(8,15,30,.8);border-radius:0 0 10px 10px;flex-shrink:0;border:1px solid rgba(26,42,74,.7);border-top:none}
+.chat-input{background:rgba(2,6,18,.9);border:1px solid rgba(26,42,74,.7);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;padding:9px 13px;flex:1;transition:all .25s;resize:none;line-height:1.5}
+.chat-input:focus{border-color:rgba(59,130,246,.4);box-shadow:0 0 0 3px rgba(59,130,246,.07)}
+.send-btn{background:linear-gradient(135deg,var(--blue),var(--purple));border:none;border-radius:8px;color:#fff;cursor:pointer;padding:0 16px;transition:all .3s;font-size:16px;display:flex;align-items:center;justify-content:center;min-width:44px}
+.send-btn:hover{box-shadow:0 0 20px rgba(59,130,246,.4)}
+.send-btn:disabled{opacity:.4;cursor:default}
+
+/* SPINNER */
+.os{display:inline-flex;align-items:center;justify-content:center;position:relative;vertical-align:middle}
+.os-o{border:2px solid transparent;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;position:absolute}
+.os-i{border:2px solid transparent;border-bottom-color:var(--purple);border-radius:50%;animation:spinR .6s linear infinite;position:absolute}
+.os-c{border-radius:50%;background:var(--cyan);position:absolute;box-shadow:0 0 6px var(--cyan)}
+
+/* TIMELINE */
+.tl-item{display:flex;gap:12px;margin-bottom:14px}
+.tl-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.tl-event{font-size:12.5px;color:var(--text2);margin-bottom:2px;line-height:1.5}
+.tl-time{font-size:10px;color:var(--text5);margin-top:2px}
+
+/* TOAST */
+#toast-container{position:fixed;right:20px;bottom:24px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:rgba(8,15,30,.98);border:1px solid rgba(26,42,74,.8);border-radius:10px;padding:12px 16px;font-size:12.5px;color:var(--text);display:flex;align-items:center;gap:10px;min-width:240px;max-width:320px;animation:toastIn .3s ease;backdrop-filter:blur(16px);box-shadow:0 8px 32px rgba(0,0,0,.4);pointer-events:all}
+.toast.hide{animation:toastOut .3s ease forwards}
+.toast-icon{font-size:16px;flex-shrink:0}
+.toast-bar{position:absolute;bottom:0;left:0;height:2px;border-radius:0 0 10px 10px;transition:width linear}
+
+/* CHART */
+.chart-box{background:rgba(2,6,18,.8);border:1px solid rgba(26,42,74,.5);border-radius:8px;padding:8px;overflow:hidden}
+
+/* GRID HELPERS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.p18{padding:18px}
+.p20{padding:20px}
+.mb12{margin-bottom:12px}
+.mb16{margin-bottom:16px}
+.mb20{margin-bottom:20px}
+.gap8{gap:8px}
+.flex{display:flex}
+.ai{align-items:center}
+.jb{justify-content:space-between}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* SCROLLBAR for content */
+.content::-webkit-scrollbar{width:4px}
+.chat-msgs::-webkit-scrollbar{width:4px}
+.log-console::-webkit-scrollbar{width:4px}
+
+/* ACTIVE MISSION WIDGET */
+.mission-widget{background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);border-radius:8px;padding:12px 14px;position:relative;overflow:hidden}
+.mission-widget::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(59,130,246,.04),transparent);pointer-events:none}
+
+/* CHART TOOLTIP */
+.chart-tooltip{position:absolute;background:rgba(8,15,30,.97);border:1px solid rgba(26,42,74,.8);border-radius:7px;padding:8px 11px;font-size:11px;color:var(--text2);pointer-events:none;z-index:100;backdrop-filter:blur(8px);white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+
+/* OVERVIEW ROW */
+.overview-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(26,42,74,.2);font-size:12px}
+.overview-row:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+<div class="bg-grid"></div>
+<div id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="logo-area">
+      <div class="logo-wrap">
+        <div class="logo-icon">
+          <div class="core"></div>
+          <div class="ring ring1"></div>
+          <div class="ring ring2"></div>
+          <div class="ring ring3"></div>
+        </div>
+        <div class="logo-text">
+          <div class="logo-name">AI ORBIT</div>
+          <div class="logo-sub">MLOPS</div>
+        </div>
+      </div>
+      <button class="toggle-btn" onclick="toggleSidebar()" title="Toggle sidebar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </button>
+    </div>
+    <nav class="nav-area">
+      <div class="nav-group-label">Navigation</div>
+      <button class="nav-item active" id="nav-dashboard" onclick="navigate('dashboard')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" id="nav-datasets" onclick="navigate('datasets')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg>
+        <span class="nav-label">Datasets</span>
+        <span class="nav-badge" id="ds-badge">6</span>
+      </button>
+      <button class="nav-item" id="nav-training" onclick="navigate('training')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span class="nav-label">Training</span>
+        <span class="nav-badge" id="tr-badge" style="display:none;background:rgba(16,185,129,.15);color:#10B981">●</span>
+      </button>
+      <button class="nav-item" id="nav-runs" onclick="navigate('runs')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><polyline points="18 9 12 15 9 12 6 15"/></svg>
+        <span class="nav-label">Run History</span>
+        <span class="nav-badge" id="runs-badge">6</span>
+      </button>
+      <div class="nav-group-label" style="margin-top:8px">Tools</div>
+      <button class="nav-item" id="nav-inference" onclick="navigate('inference')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span class="nav-label">Inference</span>
+      </button>
+      <button class="nav-item" id="nav-assistant" onclick="navigate('assistant')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a9 9 0 0 1 9 9v.5c0 2.5-2 4.5-4.5 4.5H15a3 3 0 0 1-3 3v2"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="nav-label">Orbit AI</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-inner">
+        <div class="sidebar-footer-text">Developed by AI Orbit</div>
+        <div class="sidebar-badge">⚡ Powered by Qisens</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="breadcrumb" id="breadcrumb">AI Orbit / <span>Dashboard</span></div>
+      </div>
+      <div class="topbar-right">
+        <div class="gpu-badge">
+          <div class="gpu-dot"></div>
+          <span>RTX 4090</span>
+          <span style="color:#064e3b;margin:0 2px">|</span>
+          <span id="vram-pct">78%</span> VRAM
+        </div>
+        <button class="btn-new" onclick="navigate('training')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          New Run
+        </button>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// STARFIELD
+// ═══════════════════════════════════════════════════════
+(()=>{
+  const c=document.getElementById('starfield'),ctx=c.getContext('2d');
+  let W=c.width=innerWidth,H=c.height=innerHeight;
+  const stars=Array.from({length:180},()=>({
+    x:Math.random()*W,y:Math.random()*H,
+    r:Math.random()*1.3+.2,o:Math.random(),
+    s:Math.random()*.006+.002,d:Math.random()>.5?1:-1
+  }));
+  (function draw(){
+    ctx.clearRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.o+=s.s*s.d;if(s.o>=1||s.o<=.05)s.d*=-1;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(240,246,255,${s.o})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  })();
+  addEventListener('resize',()=>{W=c.width=innerWidth;H=c.height=innerHeight});
+})();
+
+// VRAM counter animation
+setInterval(()=>{
+  const el=document.getElementById('vram-pct');
+  if(el){const v=72+Math.round(Math.random()*12);el.textContent=v+'%';}
+},4000);
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+const ST={
+  page:'dashboard',
+  sidebarCollapsed:false,
+  runs:[
+    {id:'ORB-047',model:'yolo11m',dataset:'Industrial Defects v3',epochs:100,mAP:0.847,prec:0.869,rec:0.821,dur:'3h 12m',status:'complete',date:'2025-05-06'},
+    {id:'ORB-046',model:'yolo11s',dataset:'Safety Gear v2',epochs:80,mAP:0.791,prec:0.803,rec:0.772,dur:'1h 48m',status:'complete',date:'2025-05-05'},
+    {id:'ORB-045',model:'yolo11n',dataset:'PCB Inspection',epochs:150,mAP:0,prec:0,rec:0,dur:'—',status:'failed',date:'2025-05-04'},
+    {id:'ORB-044',model:'yolo11l',dataset:'Medical Imaging',epochs:200,mAP:0.923,prec:0.941,rec:0.906,dur:'8h 05m',status:'complete',date:'2025-05-03'},
+    {id:'ORB-043',model:'yolo11m',dataset:'Vehicle Parts',epochs:100,mAP:0.865,prec:0.878,rec:0.843,dur:'3h 41m',status:'complete',date:'2025-05-02'},
+    {id:'ORB-042',model:'yolo11s',dataset:'Fruits Quality',epochs:60,mAP:0.712,prec:0.729,rec:0.691,dur:'58m',status:'complete',date:'2025-05-01'},
+  ],
+  datasets:[
+    {id:1,name:'Industrial Defects v3',imgs:4280,classes:8,split:'70/20/10',status:'ready',c:['#1e3a5f','#0f2a4a','#2a4a6f','#16325a']},
+    {id:2,name:'Safety Gear v2',imgs:2100,classes:5,split:'80/10/10',status:'ready',c:['#3b1f5e','#2a1547','#4a2870','#1f0f3a']},
+    {id:3,name:'PCB Inspection',imgs:850,classes:12,split:'75/15/10',status:'labeling',c:['#0f3a2a','#1a4f38','#0a2d20','#153d2d']},
+    {id:4,name:'Medical Imaging',imgs:6500,classes:3,split:'70/20/10',status:'ready',c:['#3a2010','#4a2a18','#2a1808','#3f2214']},
+    {id:5,name:'Vehicle Parts',imgs:3100,classes:15,split:'75/15/10',status:'ready',c:['#1a1a3f','#12124a','#222258','#0e0e35']},
+    {id:6,name:'Fruits Quality',imgs:1200,classes:6,split:'80/10/10',status:'processing',c:['#3a2a0f','#4a3818','#2d2008','#3f2f12']},
+  ],
+  tr:{active:false,epoch:0,max:100,name:'',logs:[],m:{box:0,cls:0,dfl:0,m50:0,m95:0},chart:[],iv:null},
+  modelSel:'medium',batchSel:'16',imgSel:'640',optSel:'AdamW',lr:'0.001',epochs:100,augSel:'moderate',
+  chat:[],chatLoading:false,
+  conf:50,infResult:null,infModel:'',
+};
+
+// ═══════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════
+function spin(sz=26){
+  return`<span class="os" style="width:${sz}px;height:${sz}px"><span class="os-o" style="width:${sz}px;height:${sz}px"></span><span class="os-i" style="width:${sz*.6}px;height:${sz*.6}px"></span><span class="os-c" style="width:${sz*.15}px;height:${sz*.15}px"></span></span>`;
+}
+function sbadge(s){
+  if(s==='running')return`<span class="badge badge-run"><span class="pd pd-blue"></span>RUNNING</span>`;
+  if(s==='complete')return`<span class="badge badge-ok"><span class="pd pd-green"></span>COMPLETE</span>`;
+  if(s==='failed')return`<span class="badge badge-fail"><span class="pd pd-red"></span>FAILED</span>`;
+  return`<span class="badge badge-warn"><span class="pd pd-amber"></span>QUEUED</span>`;
+}
+function spark(color='#3B82F6'){
+  let p='';for(let i=0;i<10;i++)p+=`${i*11+2},${28-Math.random()*20-3} `;
+  return`<svg width="100%" height="30" viewBox="0 0 100 30" style="margin-top:8px" preserveAspectRatio="none">
+    <defs><linearGradient id="sg${color.replace('#','')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".2"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <polygon points="${p}100,30 0,30" fill="url(#sg${color.replace('#','')})" />
+    <polyline points="${p}" fill="none" stroke="${color}" stroke-width="1.5" opacity=".7"/>
+  </svg>`;
+}
+function fmtN(n){return n>=1000?Math.round(n/100)/10+'k':n.toString()}
+function toast(msg,type='info',dur=3200){
+  const colors={info:'#3B82F6',success:'#10B981',error:'#EF4444',warn:'#F59E0B'};
+  const icons={info:'ℹ️',success:'✅',error:'❌',warn:'⚠️'};
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className='toast';t.style.borderLeftColor=colors[type];t.style.borderLeftWidth='3px';
+  t.innerHTML=`<span class="toast-icon">${icons[type]}</span><span style="flex:1">${msg}</span>`;
+  const bar=document.createElement('div');bar.className='toast-bar';
+  bar.style.cssText=`width:100%;background:${colors[type]};opacity:.4`;
+  t.appendChild(bar);t.style.position='relative';t.style.overflow='hidden';
+  c.appendChild(t);
+  bar.style.transition=`width ${dur}ms linear`;
+  setTimeout(()=>bar.style.width='0%',50);
+  setTimeout(()=>{t.classList.add('hide');setTimeout(()=>t.remove(),350);},dur);
+}
+function toggleSidebar(){
+  ST.sidebarCollapsed=!ST.sidebarCollapsed;
+  document.getElementById('sidebar').classList.toggle('collapsed',ST.sidebarCollapsed);
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function navigate(page){
+  ST.page=page;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const ni=document.getElementById('nav-'+page);if(ni)ni.classList.add('active');
+  const titles={dashboard:'Dashboard',datasets:'Datasets',training:'Training',runs:'Run History',inference:'Inference',assistant:'Orbit AI Assistant'};
+  document.getElementById('page-title').textContent=titles[page];
+  document.getElementById('breadcrumb').innerHTML=`AI Orbit / <span>${titles[page]}</span>`;
+  const c=document.getElementById('content');
+  c.style.opacity=0;
+  setTimeout(()=>{render(page);c.style.opacity=1;c.style.transition='opacity .22s';},80);
+}
+function render(p){
+  const c=document.getElementById('content');
+  if(p==='dashboard'){c.innerHTML=dashHTML();animateMetrics();return;}
+  if(p==='datasets'){c.innerHTML=dsHTML();bindDS();return;}
+  if(p==='training'){c.innerHTML=trainHTML();bindTrain();return;}
+  if(p==='runs'){c.innerHTML=runsHTML();return;}
+  if(p==='inference'){c.innerHTML=infHTML();bindInf();return;}
+  if(p==='assistant'){c.innerHTML=chatHTML();bindChat();return;}
+}
+
+// ═══════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════
+function dashHTML(){
+  const ok=ST.runs.filter(r=>r.status==='complete');
+  const best=ok.length?Math.max(...ok.map(r=>r.mAP)):0;
+  const totalImgs=ST.datasets.reduce((a,d)=>a+d.imgs,0);
+  return`<div style="animation:fadeUp .35s ease">
+  <div class="metric-grid">
+    <div class="card metric-card">
+      <div class="scan-line"></div>
+      <div class="metric-label">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Active Runs
+      </div>
+      <div class="metric-val" style="color:#3B82F6;text-shadow:0 0 20px rgba(59,130,246,.4)" id="m-active">${ST.tr.active?1:0}</div>
+      <div class="metric-sub">${ST.tr.active?'Training in progress':'No active training'}</div>
+      ${spark('#3B82F6')}
+    </div>
+    <div class="card metric-card">
+      <div class="scan-line" style="animation-delay:.9s"></div>
+      <div class="metric-label">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/></svg>
+        Datasets
+      </div>
+      <div class="metric-val" style="color:#06B6D4;text-shadow:0 0 20px rgba(6,182,212,.4)" id="m-ds">${ST.datasets.length}</div>
+      <div class="metric-sub">${fmtN(totalImgs)} total images</div>
+      ${spark('#06B6D4')}
+    </div>
+    <div class="card metric-card">
+      <div class="scan-line" style="animation-delay:1.8s"></div>
+      <div class="metric-label">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Best mAP@50
+      </div>
+      <div class="metric-val" style="color:#10B981;text-shadow:0 0 20px rgba(16,185,129,.4)" id="m-map">${best.toFixed(3)}</div>
+      <div class="metric-sub">${ok.length>0?ok.reduce((a,r)=>r.mAP>a.mAP?r:a).dataset:'No runs yet'}</div>
+      ${spark('#10B981')}
+    </div>
+    <div class="card metric-card">
+      <div class="scan-line" style="animation-delay:2.7s"></div>
+      <div class="metric-label">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+        GPU Status
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px">
+        <div style="width:8px;height:8px;border-radius:50%;background:#10B981;animation:pulseDot 1.5s infinite;flex-shrink:0"></div>
+        <div class="metric-val" style="color:#10B981;font-size:20px">ONLINE</div>
+      </div>
+      <div class="metric-sub">RTX 4090 · 24GB VRAM</div>
+      <div style="margin-top:10px;background:rgba(26,42,74,.4);border-radius:10px;height:3px;overflow:hidden">
+        <div style="background:linear-gradient(90deg,#10B981,#F59E0B);width:78%;height:100%;border-radius:10px;box-shadow:0 0 6px rgba(16,185,129,.4)"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card p20">
+      <div class="section-title mb16">Recent Runs</div>
+      <table><thead><tr><th>Run ID</th><th>Model</th><th>mAP@50</th><th>Status</th></tr></thead>
+      <tbody>${ST.runs.slice(0,5).map(r=>`<tr class="clickable" onclick="navigate('runs')">
+        <td class="mono" style="font-size:11px;color:#3B82F6">${r.id}</td>
+        <td style="font-weight:500">${r.model}</td>
+        <td class="mono" style="font-size:12px;color:${r.status==='complete'?'#10B981':'#EF4444'}">${r.status==='complete'?r.mAP.toFixed(3):'—'}</td>
+        <td>${sbadge(r.status)}</td>
+      </tr>`).join('')}</tbody></table>
+    </div>
+
+    <div class="card p20">
+      <div class="section-title mb16">Quick Actions</div>
+      <button class="quick-btn" onclick="navigate('training')">
+        <div class="qi" style="background:rgba(59,130,246,.12)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div><div style="font-weight:600;font-size:13px">Start Training</div><div style="font-size:11px;color:#64748B;margin-top:1px">Launch a YOLO11 training mission</div></div>
+      </button>
+      <button class="quick-btn" onclick="navigate('datasets')">
+        <div class="qi" style="background:var(--cyan-dim)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div><div style="font-weight:600;font-size:13px">Upload Dataset</div><div style="font-size:11px;color:#64748B;margin-top:1px">Import annotated images (YOLO format)</div></div>
+      </button>
+      <button class="quick-btn" onclick="navigate('inference')">
+        <div class="qi" style="background:var(--purple-dim)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div><div style="font-weight:600;font-size:13px">Run Inference</div><div style="font-size:11px;color:#64748B;margin-top:1px">Test your model on new images</div></div>
+      </button>
+      ${ST.tr.active?`
+      <div class="mission-widget">
+        <div style="font-size:9px;color:#64748B;letter-spacing:1.5px;margin-bottom:5px">ACTIVE MISSION — ${ST.tr.name||'UNNAMED'}</div>
+        <div style="font-size:13px;font-weight:500;margin-bottom:7px">Epoch <span style="color:#3B82F6;font-family:'Orbitron',monospace">${ST.tr.epoch}</span>/<span style="color:#64748B">${ST.tr.max}</span></div>
+        <div style="background:rgba(26,42,74,.5);border-radius:10px;height:4px;overflow:hidden">
+          <div style="background:linear-gradient(90deg,#3B82F6,#8B5CF6);width:${Math.round(ST.tr.epoch/ST.tr.max*100)}%;height:100%;border-radius:10px;box-shadow:0 0 8px rgba(59,130,246,.4)"></div>
+        </div>
+        <div style="font-size:10px;color:#10B981;margin-top:6px;font-family:'JetBrains Mono',monospace">mAP@50: ${ST.tr.m.m50.toFixed(3)}</div>
+      </div>`:``}
+    </div>
+  </div>
+
+  <div class="card p20">
+    <div class="section-title mb16">Activity Timeline</div>
+    ${[
+      {c:'#10B981',e:'Training run ORB-047 completed — mAP@50: 0.847',t:'Today, 14:32'},
+      {c:'#3B82F6',e:'Dataset "Industrial Defects v3" uploaded (4,280 images)',t:'Today, 11:15'},
+      {c:'#8B5CF6',e:'Inference session deployed on Safety Gear model',t:'Yesterday, 18:44'},
+      {c:'#EF4444',e:'Training run ORB-045 failed — CUDA out of memory',t:'Yesterday, 09:20'},
+      {c:'#10B981',e:'Training run ORB-044 completed — mAP@50: 0.923 🏆 (best)',t:'2 days ago, 16:08'},
+    ].map(item=>`
+      <div class="tl-item">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:1px">
+          <div class="tl-dot" style="background:${item.c};box-shadow:0 0 8px ${item.c}55"></div>
+          <div style="width:1px;flex:1;background:rgba(26,42,74,.5)"></div>
+        </div>
+        <div style="padding-bottom:6px">
+          <div class="tl-event">${item.e}</div>
+          <div class="tl-time">${item.t}</div>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+  </div>`;
+}
+function animateMetrics(){
+  document.querySelectorAll('.metric-val').forEach(el=>{
+    el.style.animation='countUp .5s ease';
+    setTimeout(()=>el.style.animation='',600);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// DATASETS
+// ═══════════════════════════════════════════════════════
+function dsHTML(){
+  return`<div style="animation:fadeUp .35s ease">
+  <div class="upload-zone" id="dz" onclick="fakeUp()">
+    <div style="font-size:36px;margin-bottom:10px;opacity:.7">🛰</div>
+    <div style="font-family:'Orbitron',monospace;font-size:13px;letter-spacing:1px;margin-bottom:6px">DROP DATASET HERE or CLICK TO BROWSE</div>
+    <div style="font-size:12px;color:#64748B;margin-bottom:12px">Supported: YOLO format .zip archives with images and labels</div>
+    <div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap">
+      ${['.zip','.tar.gz','YOLO','COCO JSON'].map(f=>`<span style="background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.18);border-radius:4px;color:#3B82F6;font-size:10px;padding:3px 8px;font-weight:500">${f}</span>`).join('')}
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px">
+    <div class="section-title">Library — ${ST.datasets.length} Datasets</div>
+    <button class="btn-ghost" onclick="fakeUp()">+ Import Dataset</button>
+  </div>
+  <div class="ds-grid" id="dsg">${ST.datasets.map(ds=>dsCard(ds)).join('')}</div>
+  </div>`;
+}
+function dsCard(ds){
+  const sm={ready:['#10B981','READY'],labeling:['#F59E0B','LABELING'],processing:['#3B82F6','PROCESSING']};
+  const [sc,sl]=sm[ds.status]||['#64748B','UNKNOWN'];
+  const icons=['📦','🔩','⚙️','🏷️'];
+  return`<div class="card ds-card">
+    <div class="ds-thumb">
+      ${ds.c.map((c,i)=>`<div style="background:${c};display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.9">${icons[i]||'📦'}</div>`).join('')}
+    </div>
+    <div class="ds-name">${ds.name}</div>
+    <div class="ds-stats"><span>📸 ${ds.imgs.toLocaleString()}</span><span>🏷 ${ds.classes} cls</span><span>✂️ ${ds.split||'—'}</span></div>
+    <div style="margin-bottom:9px">
+      <span class="badge" style="background:${sc}18;color:${sc};border:1px solid ${sc}35">
+        <span class="pd" style="background:${sc};${ds.status==='ready'?'animation:none':''}"></span>${sl}
+      </span>
+    </div>
+    <div class="ds-actions">
+      <button class="btn-ghost" onclick="event.stopPropagation();toast('Opening Label Studio...','info')">🏷 Label</button>
+      <button class="btn-ghost" onclick="event.stopPropagation();toast('Exporting to YOLO format...','success')">⬇ Export</button>
+      <button class="btn-ghost green" onclick="event.stopPropagation();navigate('training')">🚀 Train</button>
+    </div>
+  </div>`;
+}
+function bindDS(){
+  const z=document.getElementById('dz');if(!z)return;
+  z.addEventListener('dragover',e=>{e.preventDefault();z.style.borderColor='rgba(59,130,246,.7)';z.style.background='rgba(59,130,246,.05)'});
+  z.addEventListener('dragleave',()=>{z.style.borderColor='';z.style.background=''});
+  z.addEventListener('drop',e=>{e.preventDefault();z.style.borderColor='';z.style.background='';fakeUp()});
+}
+function fakeUp(){
+  const n=prompt('Dataset name:','New Dataset');if(n===null)return;
+  const newDs={id:Date.now(),name:n,imgs:Math.floor(Math.random()*3000+500),classes:Math.floor(Math.random()*10+2),split:'75/15/10',status:'processing',c:['#1a3a2a','#0f2a1a','#2a4a3a','#162d22']};
+  ST.datasets.unshift(newDs);
+  document.getElementById('ds-badge').textContent=ST.datasets.length;
+  navigate('datasets');
+  toast(`Uploading "${n}"...`,'info');
+  setTimeout(()=>{
+    if(ST.datasets[0])ST.datasets[0].status='ready';
+    if(ST.page==='datasets')navigate('datasets');
+    toast(`"${n}" is ready for training!`,'success');
+  },2500);
+}
+
+// ═══════════════════════════════════════════════════════
+// TRAINING
+// ═══════════════════════════════════════════════════════
+function trainHTML(){
+  const t=ST.tr;
+  return`<div class="train-layout" style="animation:fadeUp .35s ease">
+  <div class="card" style="padding:20px;overflow-y:auto;max-height:calc(100vh - 134px)">
+    <div class="form-section-title">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      MISSION PARAMETERS
+    </div>
+    <div class="form-group"><label class="form-label">Mission Name</label><input class="form-input" id="t-name" value="orbit-${String(Date.now()).slice(-4)}" placeholder="Experiment name"/></div>
+    <div class="form-group"><label class="form-label">Dataset</label>
+      <select class="form-select" id="t-ds">${ST.datasets.map(d=>`<option value="${d.id}">${d.name} (${d.imgs.toLocaleString()} imgs, ${d.classes} cls)</option>`).join('')}</select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Base Model — YOLO11</label>
+      <div class="model-cards">
+        ${[{n:'NANO',key:'nano',s:'2.6M params',p:18},{n:'SMALL',key:'small',s:'9.4M params',p:40},{n:'MEDIUM',key:'medium',s:'20M params',p:65},{n:'LARGE',key:'large',s:'43M params',p:88}].map(m=>`
+          <div class="model-card ${ST.modelSel===m.key?'sel':''}" onclick="selM('${m.key}',this)">
+            <div class="model-name">YOLO11${m.n[0]}</div>
+            <div class="model-size" style="margin-top:3px">${m.n}</div>
+            <div class="model-size">${m.s}</div>
+            <div class="speed-bar" style="width:${m.p}%;margin-top:6px"></div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Epochs — <span id="epv" style="color:#3B82F6;font-family:'JetBrains Mono',monospace">${ST.epochs}</span></label>
+      <input type="range" id="epr" min="1" max="300" value="${ST.epochs}" style="width:100%;accent-color:#3B82F6;margin-top:4px"/>
+    </div>
+    <div class="form-group"><label class="form-label">Batch Size</label><div class="pills" id="bp">${['8','16','32','64'].map(b=>`<div class="pill ${ST.batchSel===b?'sel':''}" onclick="selP(this,'bp',this.textContent)">${b}</div>`).join('')}</div></div>
+    <div class="form-group"><label class="form-label">Image Size</label><div class="pills" id="ip">${['320','416','640','1280'].map(s=>`<div class="pill ${ST.imgSel===s?'sel':''}" onclick="selP(this,'ip',this.textContent.replace('px',''))">${s}px</div>`).join('')}</div></div>
+    <div class="form-group"><label class="form-label">Learning Rate</label><div class="pills" id="lp">${['0.0001','0.001','0.01','0.1'].map(l=>`<div class="pill ${ST.lr===l?'sel':''}" onclick="selLR(this,this.textContent)">${l}</div>`).join('')}</div></div>
+    <div class="form-group"><label class="form-label">Optimizer</label><div class="pills" id="op">${['SGD','Adam','AdamW','RMSProp'].map(o=>`<div class="pill ${ST.optSel===o?'sel':''}" onclick="selP(this,'op',this.textContent)">${o}</div>`).join('')}</div></div>
+    <div class="form-group"><label class="form-label">Augmentation</label><div class="pills" id="ap">${['none','light','moderate','heavy'].map(a=>`<div class="pill ${ST.augSel===a?'sel':''}" onclick="selAug(this,'${a}')">${a}</div>`).join('')}</div></div>
+    <button class="launch-btn" id="lb" onclick="launchTrain()" ${t.active?'disabled':''}>
+      ${t.active?spin(20)+' &nbsp;IN PROGRESS':'🚀 &nbsp;LAUNCH TRAINING MISSION'}
+    </button>
+  </div>
+  <div class="card" style="padding:20px;overflow-y:auto;max-height:calc(100vh - 134px)" id="mon">
+    ${t.active?monHTML():idleHTML()}
+  </div>
+  </div>`;
+}
+function idleHTML(){
+  return`<div class="idle-monitor">
+    <div class="idle-icon">🛸</div>
+    <div class="idle-label">AWAITING LAUNCH</div>
+    <div style="font-size:12px;color:#1a2a40;margin-top:4px">Configure parameters on the left, then launch</div>
+  </div>`;
+}
+function monHTML(){
+  const t=ST.tr,pct=Math.round(t.epoch/t.max*100);
+  return`<div>
+  <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px">
+    <div style="width:8px;height:8px;border-radius:50%;background:#10B981;animation:pulseDot 1.2s infinite;flex-shrink:0"></div>
+    <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:1px">MISSION IN PROGRESS</div>
+    <div style="margin-left:auto;font-size:11px;color:#64748B;font-family:'JetBrains Mono',monospace">${t.name||'unnamed'}</div>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748B;margin-bottom:5px">
+    <span>Epoch <span id="ep-d" style="color:#3B82F6;font-family:'Orbitron',monospace;font-size:12px">${t.epoch}</span> / ${t.max}</span>
+    <span style="color:#3B82F6;font-weight:600" id="pct-d">${pct}%</span>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="pb" style="width:${pct}%"></div></div>
+  <div class="live-metrics">
+    <div class="live-m"><div class="live-m-label">box_loss</div><div class="live-m-val" id="lbox" style="color:#EF4444">${t.m.box.toFixed(4)}</div></div>
+    <div class="live-m"><div class="live-m-label">cls_loss</div><div class="live-m-val" id="lcls" style="color:#F59E0B">${t.m.cls.toFixed(4)}</div></div>
+    <div class="live-m"><div class="live-m-label">mAP@50</div><div class="live-m-val" id="lmap" style="color:#10B981">${t.m.m50.toFixed(3)}</div></div>
+    <div class="live-m"><div class="live-m-label">mAP@50-95</div><div class="live-m-val" id="lmap2" style="color:#3B82F6">${t.m.m95.toFixed(3)}</div></div>
+  </div>
+  <div class="chart-box" style="height:145px;margin-bottom:12px">
+    <svg width="100%" height="100%" id="tc" viewBox="0 0 400 125" preserveAspectRatio="none">${chartSVG(t.chart)}</svg>
+  </div>
+  <div class="log-console" id="lc">${t.logs.slice(-25).map(l=>`<span class="log-line">${l}</span>`).join('')}</div>
+  <button onclick="stopTrain()" class="btn-ghost red" style="width:100%;margin-top:10px;padding:10px;font-size:12px;border-radius:8px">⏹ &nbsp;Abort Mission</button>
+  </div>`;
+}
+function chartSVG(data){
+  if(data.length<2)return`<text x="50%" y="55%" text-anchor="middle" fill="#1e293b" font-size="12" font-family="Inter">Collecting training data...</text>`;
+  const W=400,H=125,p=14;
+  const mL=Math.max(...data.map(d=>d.l),.1);
+  const mM=Math.max(...data.map(d=>d.m),.01);
+  const pL=data.map((d,i)=>`${p+i*(W-2*p)/(data.length-1)},${H-p-(d.l/mL)*(H-2*p)}`).join(' ');
+  const pM=data.map((d,i)=>`${p+i*(W-2*p)/(data.length-1)},${H-p-(d.m/mM)*(H-2*p)}`).join(' ');
+  const fillM=`${p},${H-p} ${pM} ${p+data.length*(W-2*p)/(data.length),H-p}`;
+  return`<defs>
+    <linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10B981" stop-opacity=".15"/><stop offset="100%" stop-color="#10B981" stop-opacity="0"/></linearGradient>
+  </defs>
+  <line x1="${p}" y1="${p}" x2="${p}" y2="${H-p}" stroke="rgba(26,42,74,.5)" stroke-width="1"/>
+  <line x1="${p}" y1="${H-p}" x2="${W-p}" y2="${H-p}" stroke="rgba(26,42,74,.5)" stroke-width="1"/>
+  <polygon points="${p},${H-p} ${pM} ${W-p},${H-p}" fill="url(#gfill)"/>
+  <polyline points="${pL}" fill="none" stroke="#EF4444" stroke-width="1.8" opacity=".85"/>
+  <polyline points="${pM}" fill="none" stroke="#10B981" stroke-width="1.8" opacity=".9"/>
+  <text x="8" y="14" fill="#EF4444" font-size="9" font-family="JetBrains Mono,monospace">train_loss</text>
+  <text x="72" y="14" fill="#10B981" font-size="9" font-family="JetBrains Mono,monospace">mAP@50</text>`;
+}
+function selM(m,el){ST.modelSel=m;document.querySelectorAll('.model-card').forEach(c=>c.classList.remove('sel'));el.classList.add('sel')}
+function selP(el,pid,val){const pills=document.getElementById(pid);if(pills)pills.querySelectorAll('.pill').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');if(pid==='bp')ST.batchSel=val;if(pid==='ip')ST.imgSel=val;if(pid==='op')ST.optSel=val;}
+function selLR(el,val){ST.lr=val;document.getElementById('lp').querySelectorAll('.pill').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');}
+function selAug(el,val){ST.augSel=val;document.getElementById('ap').querySelectorAll('.pill').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');}
+function bindTrain(){
+  const r=document.getElementById('epr');
+  if(r)r.addEventListener('input',()=>{ST.epochs=+r.value;const v=document.getElementById('epv');if(v)v.textContent=ST.epochs});
+}
+function launchTrain(){
+  if(ST.tr.active)return;
+  const nameEl=document.getElementById('t-name');
+  const name=nameEl?.value||`orbit-${Date.now().toString().slice(-4)}`;
+  ST.tr={
+    active:true,epoch:0,max:ST.epochs,name,
+    logs:[
+      `[00:00] 🚀 Launching: ${name}`,
+      `[00:00] Model: YOLO11-${ST.modelSel[0].toUpperCase()} | Batch: ${ST.batchSel} | LR: ${ST.lr}`,
+      `[00:01] Optimizer: ${ST.optSel} | ImgSize: ${ST.imgSel}px | Aug: ${ST.augSel}`,
+      `[00:01] Loading dataset...`,
+      `[00:02] Training loop started ✓`,
+    ],
+    m:{box:2.1,cls:1.8,dfl:1.2,m50:0,m95:0},chart:[],iv:null
+  };
+  const trBadge=document.getElementById('tr-badge');
+  if(trBadge)trBadge.style.display='';
+  navigate('training');
+  toast(`Training "${name}" launched!`,'success');
+  ST.tr.iv=setInterval(tick,900);
+}
+function tick(){
+  const t=ST.tr;if(!t.active)return;
+  t.epoch++;
+  const p=t.epoch/t.max;
+  const noise=()=>Math.random()*.06-.03;
+  t.m.box=Math.max(.03,2.1*(1-p*.92)+noise());
+  t.m.cls=Math.max(.02,1.8*(1-p*.88)+noise());
+  t.m.dfl=Math.max(.02,1.2*(1-p*.85)+noise());
+  t.m.m50=Math.min(.97,p*.9+noise()*.5+Math.max(0,(p-.2)*.1));
+  t.m.m95=t.m.m50*.63;
+  t.chart.push({l:t.m.box,m:t.m.m50});
+  const mm=`${String(Math.floor(t.epoch/60)).padStart(2,'0')}:${String(t.epoch%60).padStart(2,'0')}`;
+  t.logs.push(`[${mm}] E${t.epoch}/${t.max} | box:${t.m.box.toFixed(4)} cls:${t.m.cls.toFixed(4)} mAP50:${t.m.m50.toFixed(3)}`);
+  if(t.epoch>=t.max){finishTrain();return;}
+  if(ST.page==='training')updateMon();
+}
+function updateMon(){
+  const t=ST.tr,pct=Math.round(t.epoch/t.max*100);
+  const $=id=>document.getElementById(id);
+  if($('pb'))$('pb').style.width=pct+'%';
+  if($('ep-d'))$('ep-d').textContent=t.epoch;
+  if($('pct-d'))$('pct-d').textContent=pct+'%';
+  if($('lbox'))$('lbox').textContent=t.m.box.toFixed(4);
+  if($('lcls'))$('lcls').textContent=t.m.cls.toFixed(4);
+  if($('lmap'))$('lmap').textContent=t.m.m50.toFixed(3);
+  if($('lmap2'))$('lmap2').textContent=t.m.m95.toFixed(3);
+  if($('tc'))$('tc').innerHTML=chartSVG(t.chart);
+  if($('lc')){$('lc').innerHTML=t.logs.slice(-25).map(l=>`<span class="log-line">${l}</span>`).join('');$('lc').scrollTop=9999;}
+}
+function finishTrain(){
+  clearInterval(ST.tr.iv);
+  const newId=`ORB-0${48+ST.runs.length}`;
+  const dsEl=document.getElementById('t-ds');
+  const dsName=dsEl?dsEl.options[dsEl.selectedIndex]?.text.split(' (')[0]:ST.datasets[0]?.name||'dataset';
+  ST.runs.unshift({
+    id:newId,model:'yolo11'+ST.modelSel[0],dataset:dsName,
+    epochs:ST.tr.max,mAP:ST.tr.m.m50,prec:ST.tr.m.m50+.015,rec:ST.tr.m.m50-.02,
+    dur:Math.floor(ST.tr.max*.9)+'m',status:'complete',
+    date:new Date().toISOString().slice(0,10)
+  });
+  document.getElementById('runs-badge').textContent=ST.runs.length;
+  const trBadge=document.getElementById('tr-badge');if(trBadge)trBadge.style.display='none';
+  toast(`Training complete! ${newId} — mAP@50: ${ST.tr.m.m50.toFixed(3)}`,'success',5000);
+  ST.tr.active=false;
+  if(ST.page==='training')navigate('training');
+}
+function stopTrain(){
+  clearInterval(ST.tr.iv);ST.tr.active=false;
+  const trBadge=document.getElementById('tr-badge');if(trBadge)trBadge.style.display='none';
+  toast('Training mission aborted','warn');
+  navigate('training');
+}
+
+// ═══════════════════════════════════════════════════════
+// RUNS
+// ═══════════════════════════════════════════════════════
+function runsHTML(){
+  const ok=ST.runs.filter(r=>r.status==='complete');
+  const fail=ST.runs.filter(r=>r.status==='failed');
+  const best=ok.length?Math.max(...ok.map(r=>r.mAP)):0;
+  const avgMap=ok.length?(ok.reduce((a,r)=>a+r.mAP,0)/ok.length):0;
+  return`<div style="animation:fadeUp .35s ease">
+  <div class="runs-stats">
+    <div class="run-stat"><div class="run-stat-val" style="color:#F0F6FF">${ST.runs.length}</div><div class="run-stat-label">Total Runs</div></div>
+    <div class="run-stat"><div class="run-stat-val" style="color:#10B981">${ok.length}</div><div class="run-stat-label">Successful</div></div>
+    <div class="run-stat"><div class="run-stat-val" style="color:#EF4444">${fail.length}</div><div class="run-stat-label">Failed</div></div>
+    <div class="run-stat"><div class="run-stat-val" style="color:#3B82F6">${best.toFixed(3)}</div><div class="run-stat-label">Best mAP@50</div></div>
+  </div>
+  <div class="card p20">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="section-title">Full Run History</div>
+      <div style="font-size:11px;color:#64748B">Click row for details</div>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Run ID</th><th>Model</th><th>Dataset</th><th>Epochs</th>
+        <th>mAP@50</th><th>Precision</th><th>Recall</th><th>Duration</th><th>Status</th><th>Date</th><th></th>
+      </tr></thead>
+      <tbody>
+      ${ST.runs.map(r=>`<tr class="clickable" onclick="openRun('${r.id}')">
+        <td class="mono" style="font-size:10px;color:#3B82F6;font-weight:600">${r.id}</td>
+        <td style="font-weight:500;font-size:12px">${r.model}</td>
+        <td style="color:#64748B;font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.dataset}</td>
+        <td class="mono" style="font-size:12px">${r.epochs}</td>
+        <td class="mono" style="font-size:12px;color:${r.status==='complete'?'#10B981':'#475569'}">${r.status==='complete'?r.mAP.toFixed(3):'—'}</td>
+        <td class="mono" style="font-size:12px;color:${r.status==='complete'?'#3B82F6':'#475569'}">${r.status==='complete'&&r.prec?r.prec.toFixed(3):'—'}</td>
+        <td class="mono" style="font-size:12px;color:${r.status==='complete'?'#8B5CF6':'#475569'}">${r.status==='complete'&&r.rec?r.rec.toFixed(3):'—'}</td>
+        <td style="font-size:11px;color:#64748B">${r.dur}</td>
+        <td>${sbadge(r.status)}</td>
+        <td style="font-size:11px;color:#475569">${r.date}</td>
+        <td><button class="btn-ghost" onclick="event.stopPropagation();openRun('${r.id}')">Details →</button></td>
+      </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div id="drw"></div>
+  </div>`;
+}
+function openRun(id){
+  const r=ST.runs.find(x=>x.id===id);if(!r)return;
+  const epochs=r.epochs||100;
+  function curve(n,fn){return Array.from({length:n},(_,i)=>fn(i,n)).map((v,i)=>`${14+i*(372/(n-1))},${110-v*95}`).join(' ')}
+  const lossC=curve(20,(i,n)=>Math.max(.03,(1-i/n)*.9+Math.random()*.08));
+  const mapC=curve(20,(i,n)=>Math.min(.98,i/n*.9+Math.random()*.04));
+  const precC=curve(20,(i,n)=>Math.min(.99,i/n*.85+.08+Math.random()*.04));
+  const recC=curve(20,(i,n)=>Math.min(.98,i/n*.82+.05+Math.random()*.05));
+  document.getElementById('drw').innerHTML=`<div class="drawer">
+    <button class="drawer-close" onclick="document.getElementById('drw').innerHTML=''">✕</button>
+    <div style="font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:#3B82F6;margin-bottom:2px">${r.id}</div>
+    <div style="font-size:11px;color:#64748B;margin-bottom:14px">${r.model} &nbsp;·&nbsp; ${r.dataset} &nbsp;·&nbsp; ${r.date}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <div style="background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.18);border-radius:8px;padding:11px;text-align:center"><div style="font-size:9px;color:#10B981;letter-spacing:1.5px;margin-bottom:4px">mAP@50</div><div style="font-family:'Orbitron',monospace;font-size:22px;font-weight:700;color:#10B981">${r.status==='complete'?r.mAP.toFixed(3):'—'}</div></div>
+      <div style="background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.18);border-radius:8px;padding:11px;text-align:center"><div style="font-size:9px;color:#3B82F6;letter-spacing:1.5px;margin-bottom:4px">EPOCHS</div><div style="font-family:'Orbitron',monospace;font-size:22px;font-weight:700;color:#3B82F6">${r.epochs}</div></div>
+      ${r.status==='complete'?`
+      <div style="background:rgba(139,92,246,.07);border:1px solid rgba(139,92,246,.18);border-radius:8px;padding:11px;text-align:center"><div style="font-size:9px;color:#8B5CF6;letter-spacing:1.5px;margin-bottom:4px">PRECISION</div><div style="font-family:'Orbitron',monospace;font-size:22px;font-weight:700;color:#8B5CF6">${r.prec?.toFixed(3)||'—'}</div></div>
+      <div style="background:rgba(6,182,212,.07);border:1px solid rgba(6,182,212,.18);border-radius:8px;padding:11px;text-align:center"><div style="font-size:9px;color:#06B6D4;letter-spacing:1.5px;margin-bottom:4px">RECALL</div><div style="font-family:'Orbitron',monospace;font-size:22px;font-weight:700;color:#06B6D4">${r.rec?.toFixed(3)||'—'}</div></div>
+      `:''}
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="swTab(this,'tl')">Loss</button>
+      <button class="tab-btn" onclick="swTab(this,'tm')">mAP</button>
+      <button class="tab-btn" onclick="swTab(this,'tp')">P / R</button>
+    </div>
+    <div id="tl">
+      <div class="chart-box" style="height:130px">
+        <svg width="100%" height="100%" viewBox="0 0 400 110" preserveAspectRatio="none">
+          <line x1="14" y1="10" x2="14" y2="100" stroke="rgba(26,42,74,.4)" stroke-width="1"/>
+          <line x1="14" y1="100" x2="390" y2="100" stroke="rgba(26,42,74,.4)" stroke-width="1"/>
+          <polyline points="${lossC}" fill="none" stroke="#EF4444" stroke-width="2"/>
+          <text x="14" y="10" fill="#EF4444" font-size="9" font-family="JetBrains Mono">train_loss</text>
+        </svg>
+      </div>
+    </div>
+    <div id="tm" style="display:none">
+      <div class="chart-box" style="height:130px">
+        <svg width="100%" height="100%" viewBox="0 0 400 110" preserveAspectRatio="none">
+          <polyline points="${mapC}" fill="none" stroke="#10B981" stroke-width="2"/>
+          <text x="14" y="10" fill="#10B981" font-size="9" font-family="JetBrains Mono">mAP@50</text>
+        </svg>
+      </div>
+    </div>
+    <div id="tp" style="display:none">
+      <div class="chart-box" style="height:130px">
+        <svg width="100%" height="100%" viewBox="0 0 400 110" preserveAspectRatio="none">
+          <polyline points="${precC}" fill="none" stroke="#3B82F6" stroke-width="2"/>
+          <polyline points="${recC}" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-dasharray="5,3"/>
+          <text x="14" y="10" fill="#3B82F6" font-size="9" font-family="JetBrains Mono">precision</text>
+          <text x="80" y="10" fill="#8B5CF6" font-size="9" font-family="JetBrains Mono">recall</text>
+        </svg>
+      </div>
+    </div>
+    <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <div style="background:rgba(13,21,38,.5);border:1px solid rgba(26,42,74,.4);border-radius:8px;padding:10px">
+        <div style="font-size:9px;color:#475569;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Model Config</div>
+        <div class="overview-row"><span style="color:#64748B">Architecture</span><span class="mono" style="font-size:11px">${r.model}</span></div>
+        <div class="overview-row"><span style="color:#64748B">Duration</span><span class="mono" style="font-size:11px">${r.dur}</span></div>
+        <div class="overview-row"><span style="color:#64748B">Status</span><span>${sbadge(r.status)}</span></div>
+      </div>
+      <div style="background:rgba(13,21,38,.5);border:1px solid rgba(26,42,74,.4);border-radius:8px;padding:10px">
+        <div style="font-size:9px;color:#475569;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Samples</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
+          ${Array.from({length:3},(_,i)=>`<div style="background:rgba(26,42,74,.4);border-radius:5px;height:52px;display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid rgba(59,130,246,.08)">${['📦','🔩','⚙️'][i]}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+      <button class="btn-ghost green" style="width:100%;padding:10px;font-size:12px;border-radius:8px" onclick="toast('Downloading best.pt...','success')">⬇ Download best.pt</button>
+      <button class="btn-ghost" style="width:100%;padding:10px;font-size:12px;border-radius:8px" onclick="document.getElementById('drw').innerHTML='';navigate('inference')">🔍 Run Inference</button>
+    </div>
+  </div>`;
+}
+function swTab(btn,tid){
+  btn.closest('.tab-bar').querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['tl','tm','tp'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=id===tid?'':'none'});
+}
+
+// ═══════════════════════════════════════════════════════
+// INFERENCE
+// ═══════════════════════════════════════════════════════
+function infHTML(){
+  const complete=ST.runs.filter(r=>r.status==='complete');
+  return`<div class="inf-layout" style="animation:fadeUp .35s ease">
+  <div class="card" style="padding:20px">
+    <div class="form-section-title">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      DETECTION PARAMETERS
+    </div>
+    <div class="form-group">
+      <div class="img-drop" id="idrop" onclick="pickImg()">
+        <div id="iprv">
+          <div style="font-size:34px;opacity:.5;margin-bottom:8px">🖼</div>
+          <div style="font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1px;margin-bottom:5px">DROP IMAGE HERE</div>
+          <div style="font-size:11px;color:#475569">JPG · PNG · WEBP · BMP</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Trained Model</label>
+      <select class="form-select">${complete.length?complete.map(r=>`<option>${r.id} — ${r.model} (mAP: ${r.mAP.toFixed(3)})</option>`).join(''):'<option>No trained models yet — run training first</option>'}</select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">
+        <span>Confidence Threshold</span>
+        <span id="clbl" style="color:#06B6D4;font-family:'JetBrains Mono',monospace;font-size:12px">${ST.conf}%</span>
+      </label>
+      <input type="range" id="cr" min="1" max="99" value="${ST.conf}" style="width:100%;accent-color:#06B6D4;margin-top:4px"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">IoU Threshold</label>
+      <input type="range" min="1" max="99" value="45" style="width:100%;accent-color:#8B5CF6;margin-top:4px" oninput=""/>
+    </div>
+    <button class="run-inf-btn" id="infbtn" onclick="runInf()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      RUN INFERENCE
+    </button>
+  </div>
+  <div class="card" style="padding:20px" id="infres">${ST.infResult?infResHTML():infEmptyHTML()}</div>
+  </div>`;
+}
+function infEmptyHTML(){
+  return`<div class="idle-monitor">
+    <div style="font-size:44px;opacity:.2;margin-bottom:12px">🔭</div>
+    <div style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;color:#1e293b">AWAITING TARGET IMAGE</div>
+    <div style="font-size:11px;color:#1a2a40;margin-top:4px">Select an image and run inference</div>
+  </div>`;
+}
+function infResHTML(){
+  const dets=ST.infResult;
+  const colors={Defect:'#EF4444',Gear:'#10B981',Component:'#3B82F6',Anomaly:'#8B5CF6',Object:'#06B6D4',Person:'#F59E0B'};
+  const classes=[...new Set(dets.map(d=>d.cls))];
+  return`<div>
+  <div class="section-title mb12">Detection Results</div>
+  <canvas id="dc" width="380" height="240" style="width:100%;border-radius:8px;background:#050d1e;display:block;margin-bottom:10px;box-shadow:0 4px 20px rgba(0,0,0,.4)"></canvas>
+  <div style="display:flex;gap:12px;font-size:11.5px;color:#64748B;margin-bottom:12px;align-items:center">
+    <span style="color:#F0F6FF;font-weight:600;font-size:14px">${dets.length}</span><span>objects</span>
+    <span style="color:#334155">·</span>
+    <span style="color:#F0F6FF;font-weight:600">${classes.length}</span><span>classes</span>
+    <span style="color:#334155">·</span>
+    <span style="color:#10B981;font-family:'JetBrains Mono',monospace">${Math.floor(Math.random()*20+10)}ms</span>
+    <span style="color:#334155">·</span>
+    <span style="color:#3B82F6;font-size:10px">FPS ~50</span>
+  </div>
+  <div style="background:rgba(2,6,18,.7);border-radius:8px;padding:10px">
+    <div style="display:flex;justify-content:space-between;font-size:9px;color:#475569;letter-spacing:1.5px;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid rgba(26,42,74,.4);margin-bottom:4px">
+      <span>Class</span><span style="flex:1;margin-left:12px">Confidence</span><span>BBox</span>
+    </div>
+    ${dets.map(d=>`<div class="det-row">
+      <span style="color:#F0F6FF;font-weight:500;display:flex;align-items:center;gap:6px;min-width:90px">
+        <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${colors[d.cls]||'#64748B'};flex-shrink:0;box-shadow:0 0 6px ${colors[d.cls]||'#64748B'}88"></span>
+        ${d.cls}
+      </span>
+      <span style="flex:1;margin:0 12px">
+        <span style="font-family:'JetBrains Mono',monospace;color:#10B981;font-size:11px">${(d.conf*100).toFixed(1)}%</span>
+        <div class="conf-bar" style="background:${colors[d.cls]||'#64748B'}40;margin-top:3px"><div style="height:3px;border-radius:2px;background:${colors[d.cls]||'#64748B'};width:${(d.conf*100).toFixed(0)}%;box-shadow:0 0 4px ${colors[d.cls]||'#64748B'}88"></div></div>
+      </span>
+      <span style="font-family:'JetBrains Mono',monospace;color:#475569;font-size:10px">[${d.x},${d.y}]</span>
+    </div>`).join('')}
+  </div>
+  <button class="btn-ghost" style="width:100%;margin-top:10px;padding:9px;font-size:12px;border-radius:8px" onclick="toast('Exporting results as JSON...','success')">⬇ Export Results JSON</button>
+  </div>`;
+}
+function bindInf(){
+  const r=document.getElementById('cr');
+  if(r)r.addEventListener('input',()=>{ST.conf=+r.value;const l=document.getElementById('clbl');if(l)l.textContent=ST.conf+'%'});
+  if(ST.infResult)setTimeout(drawBoxes,80);
+}
+function pickImg(){
+  document.getElementById('iprv').innerHTML=`
+    <div style="font-size:24px;margin-bottom:6px">📷</div>
+    <div style="font-size:12px;color:#10B981;font-family:'JetBrains Mono',monospace;font-weight:600">image_sample.jpg</div>
+    <div style="font-size:10px;color:#475569;margin-top:2px">1920 × 1080 · 2.4 MB</div>
+  `;
+  toast('Image loaded successfully','success',2000);
+}
+function runInf(){
+  const btn=document.getElementById('infbtn');
+  if(btn){btn.innerHTML=spin(18)+' ANALYZING...';btn.disabled=true;}
+  setTimeout(()=>{
+    const cls=['Defect','Gear','Component','Anomaly','Object','Person'];
+    ST.infResult=Array.from({length:Math.floor(Math.random()*5+3)},()=>({
+      cls:cls[Math.floor(Math.random()*cls.length)],
+      conf:Math.random()*.35+(ST.conf||50)/150+.1,
+      x:Math.floor(Math.random()*240+10),y:Math.floor(Math.random()*150+10),
+      w:Math.floor(Math.random()*90+30),h:Math.floor(Math.random()*70+25)
+    }));
+    const ir=document.getElementById('infres');
+    if(ir){ir.innerHTML=infResHTML();setTimeout(drawBoxes,60);}
+    if(btn){btn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> RUN INFERENCE';btn.disabled=false;}
+    bindInf();
+  },1600);
+}
+function drawBoxes(){
+  const canvas=document.getElementById('dc');if(!canvas||!ST.infResult)return;
+  const ctx=canvas.getContext('2d'),W=380,H=240;
+  ctx.fillStyle='#050d1e';ctx.fillRect(0,0,W,H);
+  // Background grid
+  ctx.strokeStyle='rgba(26,42,74,.15)';ctx.lineWidth=.5;
+  for(let x=0;x<W;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // Fake image content
+  for(let i=0;i<6;i++)for(let j=0;j<4;j++){
+    const hue=215+i*8+j*4,light=6+i*1.5+j;
+    ctx.fillStyle=`hsl(${hue},${22+j*3}%,${light}%)`;
+    ctx.fillRect(i*64,j*60,64,60);
+  }
+  const C={Defect:'#EF4444',Gear:'#10B981',Component:'#3B82F6',Anomaly:'#8B5CF6',Object:'#06B6D4',Person:'#F59E0B'};
+  ST.infResult.forEach(d=>{
+    const c=C[d.cls]||'#64748B';
+    // Box glow
+    ctx.shadowColor=c;ctx.shadowBlur=12;
+    ctx.strokeStyle=c;ctx.lineWidth=2;
+    ctx.strokeRect(d.x,d.y,d.w,d.h);
+    ctx.shadowBlur=0;
+    // Label bg
+    const lw=ctx.measureText(`${d.cls} ${(d.conf*100).toFixed(0)}%`).width+16;
+    ctx.fillStyle=c+'DD';ctx.fillRect(d.x-1,d.y-20,lw,20);
+    // Corner marks
+    ctx.strokeStyle=c;ctx.lineWidth=2.5;
+    const cs=8;
+    [[d.x,d.y],[d.x+d.w,d.y],[d.x,d.y+d.h],[d.x+d.w,d.y+d.h]].forEach(([px,py],qi)=>{
+      ctx.beginPath();
+      ctx.moveTo(px+(qi===1||qi===3?-cs:cs),py);ctx.lineTo(px,py);ctx.lineTo(px,py+(qi<2?cs:-cs));
+      ctx.stroke();
+    });
+    // Label text
+    ctx.fillStyle='#fff';ctx.font='bold 10px Inter,sans-serif';
+    ctx.fillText(`${d.cls} ${(d.conf*100).toFixed(0)}%`,d.x+6,d.y-6);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// ASSISTANT
+// ═══════════════════════════════════════════════════════
+const SYS=`You are Orbit AI, the intelligent assistant for AI Orbit MLOps — a YOLO11 object detection training platform built by AI Orbit for Qisens. You are a concise, helpful ML expert specializing in computer vision, YOLO training, hyperparameter tuning, dataset management, and MLOps best practices. Be practical, friendly, and technically precise. Use markdown formatting with **bold** and \`code\` where helpful. Keep responses focused and actionable. Never break character.`;
+
+function chatHTML(){
+  return`<div class="chat-wrap" style="animation:fadeUp .35s ease">
+  <div class="chat-topbar">
+    <div class="ai-avatar">🛸</div>
+    <div>
+      <div style="font-weight:600;font-size:13.5px;color:#F0F6FF">Orbit AI</div>
+      <div style="font-size:10px;color:#64748B">Claude-powered · MLOps Expert</div>
+    </div>
+    <div class="online-badge">● ONLINE</div>
+    <button class="icon-btn" style="margin-left:8px" onclick="ST.chat=[];navigate('assistant')" title="Clear chat">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+    </button>
+  </div>
+  <div class="card" style="flex:1;display:flex;flex-direction:column;border-radius:0 0 10px 10px;border-top:none;overflow:hidden">
+    <div class="chat-msgs" id="cm">
+      ${ST.chat.length===0?`
+        <div style="text-align:center;padding:28px 0 16px;color:#1e293b">
+          <div style="font-size:42px;margin-bottom:12px">🛸</div>
+          <div style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:3px;margin-bottom:6px;color:#1e3a5f">ORBIT AI READY</div>
+          <div style="font-size:12px;color:#334155">Ask me anything about YOLO11 training & MLOps</div>
+        </div>
+        <div class="suggestions">
+          ${['💡 Why is my mAP50 low?','💡 How to tune for small objects?','💡 Explain box_loss vs cls_loss','💡 Best labeling practices','💡 How to avoid overfitting?','💡 When to use YOLO11l vs YOLO11s?'].map(s=>`<div class="sugg" onclick="sugg('${s}')">${s}</div>`).join('')}
+        </div>
+      `:ST.chat.map(m=>bubbleHTML(m)).join('')}
+      ${ST.chatLoading?`<div class="msg-ai"><div class="typing-bubble"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>`:''}
+    </div>
+    <div class="chat-input-bar">
+      <textarea class="chat-input" id="ci" rows="1" placeholder="Ask about YOLO11 training, datasets, hyperparameters..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"></textarea>
+      <button class="send-btn" id="sb" onclick="sendMsg()" ${ST.chatLoading?'disabled':''}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+  </div>`;
+}
+function bubbleHTML(m){
+  const txt=m.content
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`([^`]+)`/g,'<code style="font-family:JetBrains Mono,monospace;background:rgba(59,130,246,.12);padding:1px 5px;border-radius:3px;font-size:11.5px">$1</code>')
+    .replace(/\n/g,'<br>');
+  return m.role==='user'
+    ?`<div class="msg-user"><div class="bubble-user">${txt}</div><div class="msg-time" style="text-align:right">${m.t}</div></div>`
+    :`<div class="msg-ai"><div class="bubble-ai">${txt}</div><div class="msg-time">${m.t}</div></div>`;
+}
+function sugg(s){const ci=document.getElementById('ci');if(ci)ci.value=s.replace(/^💡\s*/,'');sendMsg()}
+function bindChat(){const cm=document.getElementById('cm');if(cm)cm.scrollTop=cm.scrollHeight}
+async function sendMsg(){
+  const ci=document.getElementById('ci');if(!ci)return;
+  const text=ci.value.trim();if(!text||ST.chatLoading)return;
+  ci.value='';ci.style.height='auto';
+  const t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  ST.chat.push({role:'user',content:text,t});
+  ST.chatLoading=true;
+  if(ST.page==='assistant')navigate('assistant');
+  setTimeout(()=>{const cm=document.getElementById('cm');if(cm)cm.scrollTop=cm.scrollHeight},50);
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:900,
+        system:SYS,
+        messages:ST.chat.map(m=>({role:m.role,content:m.content}))
+      })
+    });
+    const d=await res.json();
+    const reply=d.content?.[0]?.text||'Sorry, I encountered an issue. Please try again.';
+    ST.chat.push({role:'assistant',content:reply,t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  }catch(e){
+    ST.chat.push({role:'assistant',content:'⚠️ Connection error. Please check your network and try again.',t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  }
+  ST.chatLoading=false;
+  if(ST.page==='assistant')navigate('assistant');
+  setTimeout(()=>{const cm=document.getElementById('cm');if(cm)cm.scrollTop=cm.scrollHeight},100);
+}
+
+// Auto-resize chat textarea
+document.addEventListener('input',e=>{
+  if(e.target.id==='ci'){e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';}
+});
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+render('dashboard');
+</script>
+</body>
+</html>
